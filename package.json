@@ -59,6 +59,7 @@
     "config/*.example.json",
     "third-party/",
     "THIRD_PARTY_NOTICES.md",
-    "docs/operations/LOCAL_INSTALL.md"
+    "docs/operations/LOCAL_INSTALL.md",
+    "docs/operations/APP_HARNESSES.md"
   ]
 }

@@ -63,3 +63,7 @@ This application uses the packages listed below. Their supplied license and noti
 Packages without a top-level notice file: None. See their installed source headers and package metadata before redistributing.
 
 The public CLI/MCP interface facts used for compatibility are associated with the REA reference revision c19e15a2b3f09b3f693d7eab5263d83f4d2d1cd4. Its [MIT notice](third-party/rea-interface-reference/LICENSE) is retained with that metadata. This reference does not include the former implementation, documentation, fixtures or build output, and does not select a license for the separately authored application.
+
+## CLI-Anything registry metadata
+
+The app catalog projects and modifies selected fields from the CLI-Anything harness, public and matrix registries at 34f519533bc175d2fe287ab8316b0dd99bb9cc43. Attribution belongs to HKUDS and contributors. The upstream root Apache-2.0 text is retained with the projection. Separate harness packages and app backends carry their own terms. [CLI-Anything source](https://github.com/HKUDS/CLI-Anything/tree/34f519533bc175d2fe287ab8316b0dd99bb9cc43), [License](third-party/CLI-Anything/LICENSE)
