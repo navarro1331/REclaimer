@@ -11,7 +11,10 @@ Use the Reclaimer app commands to discover app interfaces, plan a harness from e
 | Inspect a build context or build and install selected app packages | app prepare, app build, app install, app build-generated |
 | Audit installed app images, rebuild and remove a selected image | app installed, app status, app update, app uninstall |
 | Run one app action or upstream test suite | app run, app test |
-| Inspect and generate static HTML for an existing preview bundle | app preview inspect, app preview html |
+| Verify catalog contexts, recipes and available worker startup | app verify |
+| Use a native desktop backend on an isolated virtual display | app build --desktop, app run --desktop, app test --desktop |
+| Read the live Ollama Cloud catalog or request authenticated generation | app cloud models, app cloud generate |
+| Inspect a preview bundle, render its HTML or follow a live session | app preview inspect, html, trajectory, watch, open |
 
 ## Build and operate an app
 
@@ -41,11 +44,29 @@ For app test, build the image with --with-tests and provide a new output directo
 
 Use an owned artifact or documented app interface. First use the existing Reclaimer artifact and comparison routes to identify what is observed and what remains unknown. Export the exact CLI-Anything developer tooling with app tooling generate, refine, test or validate. Pass --evidence to include a bounded Reclaimer record or evidence bundle as a hash-bound reference. The archive contains the upstream Claude, Codex and other agent integrations along with their instructions. Load the needed resources in an isolated development session, choose the single app/backend, and build and verify the proposed CLI there. Use app build-generated with a name starting with generated-, the clean committed harness checkout, the package executable, and the Python or Node package system. It builds offline from the committed files and labels the image with that commit. Supply a digest-pinned base with dependencies already installed or cached for packages that need them. App run and app status accept the image from this build. Use a dedicated harness repository containing only the files intended for the image.
 
-For previews, build preview-hub, then pass its image ID to app preview inspect or app preview html. The latter copies preview assets and emits static HTML into a new output directory. Captured bundles use regular files. Live sessions with symlinked heads, auto-open, and the upstream live preview server use separate upstream runtime setup.
+## Desktop backends
+
+Inkscape, LibreOffice, and VideoCaptioner have built-in Linux desktop profiles. Build an image with --desktop and select --desktop when running or testing the harness. Reclaimer starts Xvfb in the same offline worker, waits for its private socket, and runs the app there. The native application gets a fresh runtime directory. Prepared bases for other apps need Python, Xvfb, and the selected native backend.
+
+## Cloud
+
+App cloud models fetches the public Ollama Cloud model catalog over HTTPS, saves the exact response and digest, and passes it to the Ollama harness through an internal loopback server. The worker stays offline. Provide an Ollama harness image and a new output directory.
+
+App cloud generate submits one non-streaming request to Ollama Cloud with a selected model and prompt file. Select the local bearer-token environment variable by name with --token-env. Authentication stays in the host request, and the receipt records the response digest and HTTP result. The request record distinguishes an attempt from a completed response. Hosted usage and account access depend on the configured provider. [Ollama Cloud authentication](https://docs.ollama.com/api/authentication)
+
+## Live preview
+
+Build preview-hub and provide its image to preview inspect or preview html for a static bundle. For a live session, preview watch follows session.json and its current bundle inside the selected --scope directory. When the current link points to a sibling bundle, choose an owned scope containing both session and bundles. Supply a separate new output directory. Preview open additionally launches the loopback URL in the local default browser. Preview trajectory reads the session's retained timeline.
+
+The watcher renders each verified head in an offline worker and serves the published HTML, image and media files at a temporary loopback URL. The frame has scripts disabled and local assets support range requests. If the head advances while rendering, the watcher retains the last complete preview and retries. Ctrl+C or --duration-ms stops the server. [Upstream preview protocol](https://github.com/HKUDS/CLI-Anything/blob/34f519533bc175d2fe287ab8316b0dd99bb9cc43/docs/PREVIEW_PROTOCOL.md)
+
+## Verification
+
+Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md)
 
 ## Scope and implementation
 
-The package build runs from a scratch context containing a committed archive and generated Dockerfile. Dependency downloads happen in the Docker build. Runtime containers use a read-only filesystem and selected input copies, a dedicated output directory, no network, no port exposure, no host credentials, no capabilities, a non-root UID, time and capture limits, and exact container ownership cleanup. The host launches processes using argv arrays. App binaries are installed in local Docker images. Desktop and native dependencies may require a compatible separately provisioned base image. Cloud APIs, OS-specific desktop plugins, third-party/public-package installation, and live browser bridges require their own environments.
+The package build runs from a scratch context containing a committed archive and generated Dockerfile. Dependency downloads happen in the Docker build. Runtime containers use a read-only filesystem and selected input copies, a dedicated output directory, no network, no port exposure, no host credentials, no capabilities, a non-root UID, time and capture limits, and exact container ownership cleanup. The host launches processes using argv arrays. App binaries are installed in local Docker images. Desktop and native dependencies may require a compatible separately provisioned base image. The host handles the explicit cloud request and loopback preview while worker app execution stays offline. OS-specific desktop plugins, external app packages, and additional cloud providers have separate prerequisites.
 
 The catalog is a projection of the three pinned upstream registries. It preserves app identifiers, requirements, supported package locations, provider data and recipes. Installer command strings and analytics are excluded from the Reclaimer execution path. Generation and other host-agent integrations are delivered as pinned development resources. The Reclaimer app group adds local CLI commands and keeps the existing CLI and MCP contract files intact.
 
