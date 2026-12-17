@@ -38,7 +38,7 @@ Supply the installed image ID returned by build. Pass --argv a JSON string array
 
 Use app run with --image, --output and --argv. Add --inputs with a JSON array of explicit file paths to stage read-only copies in /project. Add --editable to give an application a working copy under /artifacts/work and preserve the source. Both app outputs and the run receipt carry hashes or identities for the selected inputs, retained artifacts and worker cleanup.
 
-For app test, build the image with --with-tests and provide a new output directory. Some upstream tests need the real backend and will skip or fail on the base image. App update rebuilds against the recorded integration pin and returns the previous exact image ID. An upstream revision change requires reviewing the pin, catalog and notices. For an external catalog entry, pass a digest-pinned base image containing that entry point and its backend.
+For app test, build the image with --with-tests and provide a new output directory. Some upstream tests need the real backend and will skip or fail on the base image. App update rebuilds against the recorded integration pin and returns the previous exact image ID. An upstream revision change requires reviewing the pin, catalog and notices. For a catalog entry with a locked package recipe, use the normal app build command without a base override. App info reports the package URL, version or commit, and checksum. Reclaimer checks the download during the Docker build and returns the provider checksum with the exact image ID. A supported entry with a separately provisioned backend can use --base with its digest-pinned image.
 
 ## Use app evidence to build a harness
 
@@ -62,7 +62,7 @@ The watcher renders each verified head in an offline worker and serves the publi
 
 ## Verification
 
-Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md)
+Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md) · [External app verification](../verification/CLI_ANYTHING_EXTERNAL.md)
 
 ## Scope and implementation
 
