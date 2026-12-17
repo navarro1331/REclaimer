@@ -126,6 +126,13 @@
     "url": "https://files.pythonhosted.org/packages/71/b4/778b73dd2854eea3612c626d740408a24d7423968056b3941b6a6dde8502/obsidian_agent_cli-0.1.1-py3-none-any.whl",
     "version": "0.1.1"
   },
+  "obsidian-cli": {
+    "kind": "debian",
+    "platform": "linux/amd64",
+    "sha256": "17dc33b49cb3e785ecc27edd2ea0c79e40207798b554fd2886e36ebee7af9ae0",
+    "url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian_1.13.7_amd64.deb",
+    "version": "1.13.7"
+  },
   "openwebui": {
     "kind": "python-source",
     "sha256": "1f9a8114dc79b5096eda0250a22a3750fe9b7d065a43a1f57f6eb20f95149219",
@@ -143,6 +150,12 @@
     "sha256": "99b904704eb81dc5e0132b5fb95c88481da47e0461d6ff41cb6c8177bb5da5e2",
     "url": "https://codeload.github.com/goddardoven110907/cli-anything-pieces/tar.gz/a75ab13f439e563b03d33ea8ecee66b726b7606d",
     "version": "a75ab13f439e563b03d33ea8ecee66b726b7606d"
+  },
+  "py4csr": {
+    "kind": "wheel",
+    "sha256": "5398aba9cd43b2bcfadd540f5a8dc248b8e2790e8d29d9f635f525cfd87c7717",
+    "url": "https://files.pythonhosted.org/packages/d6/3e/d5880e3085f4438607aa1c906b29b5a7f04e7fa9f8ff2ed1a3185fcabd63/py4csr-0.1.1-py3-none-any.whl",
+    "version": "0.1.1"
   },
   "sanity": {
     "kind": "npm",

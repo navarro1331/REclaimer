@@ -14,6 +14,7 @@ Use the Reclaimer app commands to discover app interfaces, plan a harness from e
 | Verify catalog contexts, recipes and available worker startup | app verify |
 | Use a native desktop backend on an isolated virtual display | app build --desktop, app run --desktop, app test --desktop |
 | Read the live Ollama Cloud catalog or request authenticated generation | app cloud models, app cloud generate |
+| Read live Hacker News stories through Hacker Feeds | app live hacker-feeds-cli |
 | Inspect a preview bundle, render its HTML or follow a live session | app preview inspect, html, trajectory, watch, open |
 
 ## Build and operate an app
@@ -48,6 +49,22 @@ Use an owned artifact or documented app interface. First use the existing Reclai
 
 Inkscape, LibreOffice, and VideoCaptioner have built-in Linux desktop profiles. Build an image with --desktop and select --desktop when running or testing the harness. Reclaimer starts Xvfb in the same offline worker, waits for its private socket, and runs the app there. The native application gets a fresh runtime directory. Prepared bases for other apps need Python, Xvfb, and the selected native backend.
 
+## Live Hacker News
+
+Build the Hacker Feeds image and provide its exact image ID with a new output directory. The host fetches the official top stories and the selected item records. The pinned CLI renders those records inside its offline worker. The receipt contains the response digests, selected stories, and worker cleanup.
+
+    node scripts/reclaimer.mjs app live hacker-feeds-cli --image <image-id> --output <new-directory> --limit 5 --format json
+
+## Obsidian and Py4CSR
+
+The locked Obsidian image starts the vendor desktop under Xvfb and enables the CLI in a new worker profile. Pass selected files with `--inputs` to seed the vault. Obsidian writes the job vault under the output directory. With `--editable`, it uses the existing working copy under `work`.
+
+    node scripts/reclaimer.mjs app run obsidian-cli --image <image-id> --output <new-directory> --inputs '["<selected-note>"]' --argv '["read","file=Probe"]' --format json
+
+The Py4CSR recipe supplies a Reclaimer-authored `tracecsr summary` adapter for the published library. Pass a CSV with a numeric value column and a grouping column. The worker writes counts, means, and medians to a JSON artifact.
+
+    node scripts/reclaimer.mjs app run py4csr --image <image-id> --output <new-directory> --inputs '["<csv>"]' --argv '["summary","--input","/project/study.csv","--value","value","--group","cohort","--output","/artifacts/stats.json"]' --format json
+
 ## Cloud
 
 App cloud models fetches the public Ollama Cloud model catalog over HTTPS, saves the exact response and digest, and passes it to the Ollama harness through an internal loopback server. The worker stays offline. Provide an Ollama harness image and a new output directory.
@@ -62,7 +79,7 @@ The watcher renders each verified head in an offline worker and serves the publi
 
 ## Verification
 
-Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md) · [External app verification](../verification/CLI_ANYTHING_EXTERNAL.md)
+Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md) Â· [External app verification](../verification/CLI_ANYTHING_EXTERNAL.md)
 
 ## Scope and implementation
 

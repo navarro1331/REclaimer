@@ -7,7 +7,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { PNG } from 'pngjs';
 import { requestOllamaCloud } from '../lib/app-cloud.mjs';
-import { previewApp } from '../lib/app-harness.mjs';
+import { runLiveHackerNews } from '../lib/app-hacker-news.mjs';
+import { previewApp, runApp } from '../lib/app-harness.mjs';
 import { liveHead, previewTrajectory, watchPreview } from '../lib/app-live-preview.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -59,6 +60,96 @@ async function waitForView(url, id) {
     await delay(250);
   }
 }
+
+test('live Hacker News fetches only selected public items and verifies the offline harness rendering', async t => {
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'reclaimer-hacker-news-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const origin = 'https://hacker-news.firebaseio.com/v0/';
+  const fixture = {
+    'topstories.json': [123, 456],
+    'item/123.json': { id: 123, title: 'Owned fixture story' },
+  };
+  const requested = [];
+  const fetcher = async (url, { redirect, signal }) => {
+    assert.equal(redirect, 'error');
+    assert.ok(signal instanceof AbortSignal);
+    const item = url.slice(origin.length);
+    assert.equal(url, origin + item);
+    assert.ok(Object.hasOwn(fixture, item));
+    requested.push(item);
+    return Response.json(fixture[item]);
+  };
+  const image = 'sha256:' + 'a'.repeat(64);
+  const output = path.join(root, 'live');
+  const result = await runLiveHackerNews({
+    image, output, limit: 1, fetcher,
+    runApp: async (name, args) => {
+      assert.equal(name, 'hacker-feeds-cli');
+      assert.equal(args.image, image);
+      assert.deepEqual(args.args, ['news', '--top', '1']);
+      assert.equal(args.hackerNewsSnapshot, true);
+      const snapshot = JSON.parse(await readFile(args.inputs[0], 'utf8'));
+      assert.deepEqual(Object.keys(snapshot.responses), [origin + 'topstories.json', origin + 'item/123.json']);
+      return { receipt: { execution: { stdout: 'TITLE: Owned fixture story' } } };
+    },
+  });
+  assert.equal(result.live_requests.length, 2);
+  assert.deepEqual(result.stories, [fixture['item/123.json']]);
+  assert.deepEqual(requested, ['topstories.json', 'item/123.json']);
+
+  fixture['topstories.json'] = ['../../value'];
+  await assert.rejects(runLiveHackerNews({
+    image, output: path.join(root, 'bad'), limit: 1, fetcher,
+    runApp: () => assert.fail('An invalid source ID must not launch a worker'),
+  }), /invalid story IDs/);
+  assert.deepEqual(requested, ['topstories.json', 'item/123.json', 'topstories.json']);
+});
+
+test('the Py4CSR image summarizes staged CSV data through the real library', {
+  skip: !process.env.RECLAIMER_TEST_PY4CSR_IMAGE,
+}, async t => {
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'reclaimer-py4csr-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const fixture = path.join(root, 'fixture.csv');
+  const source = 'cohort,value\nA,1\nA,3\nB,8\nB,10\n';
+  await writeFile(fixture, source);
+  const output = path.join(root, 'summary');
+  const result = await runApp('py4csr', {
+    image: process.env.RECLAIMER_TEST_PY4CSR_IMAGE, output, inputs: [fixture],
+    args: ['summary', '--input', '/project/fixture.csv', '--value', 'value', '--group', 'cohort',
+      '--output', '/artifacts/stats.json'],
+  });
+  const report = JSON.parse(await readFile(path.join(output, 'stats.json'), 'utf8'));
+  assert.equal(report.rows, 4);
+  const means = report.statistics.filter(row => row.statistic === 'Mean').map(row => [row.treatment, row.value]);
+  assert.deepEqual(means, [['A', 2], ['B', 9], ['Total', 5.5]]);
+  assert.equal(await readFile(fixture, 'utf8'), source);
+  assert.equal(result.receipt.cleanup.completed, true);
+});
+
+test('the Obsidian CLI reads staged Markdown and creates an artifact in its own vault', {
+  skip: !process.env.RECLAIMER_TEST_OBSIDIAN_IMAGE,
+}, async t => {
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'reclaimer-obsidian-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const image = process.env.RECLAIMER_TEST_OBSIDIAN_IMAGE;
+  const fixture = path.join(root, 'Probe.md');
+  const text = '# Owned note\n\nReclaimer fixture content\n';
+  await writeFile(fixture, text);
+  const read = await runApp('obsidian-cli', {
+    image, output: path.join(root, 'read'), inputs: [fixture], args: ['read', 'file=Probe'],
+  });
+  assert.equal(read.receipt.execution.stdout.trimEnd(), text.trimEnd());
+  assert.equal(await readFile(fixture, 'utf8'), text);
+  assert.equal(read.receipt.cleanup.completed, true);
+
+  const create = await runApp('obsidian-cli', {
+    image, output: path.join(root, 'create'),
+    args: ['create', 'name=Created', 'content=Owned artifact', 'silent'],
+  });
+  assert.equal((await readFile(path.join(create.output, 'vault', 'Created.md'), 'utf8')).trim(), 'Owned artifact');
+  assert.equal(create.receipt.cleanup.completed, true);
+});
 
 test('cloud fetch scopes live calls to the selected operation and excludes credential metadata', async () => {
   const calls = [];
