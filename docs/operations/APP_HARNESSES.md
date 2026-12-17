@@ -15,6 +15,7 @@ Use the Reclaimer app commands to discover app interfaces, plan a harness from e
 | Use a native desktop backend on an isolated virtual display | app build --desktop, app run --desktop, app test --desktop |
 | Read the live Ollama Cloud catalog or request authenticated generation | app cloud models, app cloud generate |
 | Read live Hacker News stories through Hacker Feeds | app live hacker-feeds-cli |
+| Check a dedicated 1Password note or Unreal editor test backend | app backend-check |
 | Inspect a preview bundle, render its HTML or follow a live session | app preview inspect, html, trajectory, watch, open |
 
 ## Build and operate an app
@@ -55,6 +56,10 @@ Build the Hacker Feeds image and provide its exact image ID with a new output di
 
     node scripts/reclaimer.mjs app live hacker-feeds-cli --image <image-id> --output <new-directory> --limit 5 --format json
 
+## Dedicated test backends
+
+Use app backend-check to verify a selected empty 1Password note, UEAtelier editor status, or SmithUE readiness. The host makes the scoped request. The native CLI uses a projected response in its offline worker and returns a receipt. [Required test access and commands](../verification/CLI_ANYTHING_TEST_ACCESS.md)
+
 ## Obsidian and Py4CSR
 
 The locked Obsidian image starts the vendor desktop under Xvfb and enables the CLI in a new worker profile. Pass selected files with `--inputs` to seed the vault. Obsidian writes the job vault under the output directory. With `--editable`, it uses the existing working copy under `work`.
@@ -79,7 +84,7 @@ The watcher renders each verified head in an offline worker and serves the publi
 
 ## Verification
 
-Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md) Â· [External app verification](../verification/CLI_ANYTHING_EXTERNAL.md)
+Use app verify with --source and --output to check the catalog's pinned build contexts, capability plans and recipes. Add --smoke to check startup on any matching installed images. The JSON report records a state for every entry, including external references and missing images. The separate scripts/verify-app-startup.mjs verifier accepts the source depot and a new evidence directory. It builds all in-tree Python packages inside a worker with networking disabled and probes their entry points, using a base image with test dependencies. Optional app names select a subset. Startup success establishes the entry point rather than live behavior across all app operations. [Integration verification](../verification/CLI_ANYTHING_INTEGRATION.md) Ã‚Â· [External app verification](../verification/CLI_ANYTHING_EXTERNAL.md)
 
 ## Scope and implementation
 

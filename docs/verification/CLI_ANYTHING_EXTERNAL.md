@@ -81,4 +81,6 @@ Contentful, DeployHQ, ElevenLabs, Veo, Jimeng, Magnific, MiniMax, Suno, VE Twini
 
 The full regression run finished with 645 passed, 50 skipped, and zero failures. The final catalog prepared 101 of 104 entries and reported zero failures. The focused suite passed all 11 tests with the Py4CSR and Obsidian images enabled. The catalog receipt SHA-256 is 98f2d7108cae38101818d5ad1d490da9691829b15cff90bd49561204fd9b1d46.
 
-[Official Hacker News API](https://github.com/HackerNews/API) · [Obsidian CLI documentation](https://obsidian.md/help/cli) · [Py4CSR package](https://pypi.org/project/py4csr/) · [1Password CLI authentication](https://www.1password.dev/cli/app-integration) · [ArcPy license requirements](https://support.esri.com/en-us/knowledge-base/faq-can-arcpy-be-used-without-installing-arcgis-pro-000032656)
+[Official Hacker News API](https://github.com/HackerNews/API) Â· [Obsidian CLI documentation](https://obsidian.md/help/cli) Â· [Py4CSR package](https://pypi.org/project/py4csr/) Â· [1Password CLI authentication](https://www.1password.dev/cli/app-integration) Â· [ArcPy license requirements](https://support.esri.com/en-us/knowledge-base/faq-can-arcpy-be-used-without-installing-arcgis-pro-000032656)
+
+The next round added dedicated backend checks for 1Password, UEAtelier, and SmithUE. Each native CLI passed against an owned protocol fixture. Live acceptance requires its selected test endpoint. [Backend access and verification](CLI_ANYTHING_TEST_ACCESS.md)
