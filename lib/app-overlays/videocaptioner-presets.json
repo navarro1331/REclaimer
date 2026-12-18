@@ -1,0 +1,85 @@
+{
+  "source": "https://github.com/WEIFENG2333/VideoCaptioner",
+  "revision": "d753521d57cf2311df96bfee96fe39c6306a8e09",
+  "version": "1.4.2",
+  "presets": {
+    "ass-anime.json": {
+      "name": "anime",
+      "description": "",
+      "mode": "ass",
+      "font_name": "Noto Sans SC",
+      "font_size": 46,
+      "primary_color": "#fff5f3",
+      "outline_color": "#f58709",
+      "outline_width": 2.6,
+      "bold": true,
+      "spacing": 2.6,
+      "margin_bottom": 20,
+      "secondary": {
+        "font_name": "Noto Sans SC",
+        "font_size": 26,
+        "color": "#ffffff",
+        "outline_color": "#f58709",
+        "outline_width": 2.0,
+        "spacing": 0.0
+      }
+    },
+    "ass-default.json": {
+      "name": "default",
+      "description": "",
+      "mode": "ass",
+      "font_name": "Noto Sans SC",
+      "font_size": 40,
+      "primary_color": "#ffffff",
+      "outline_color": "#000000",
+      "outline_width": 2.0,
+      "bold": true,
+      "spacing": 3.2,
+      "margin_bottom": 30,
+      "secondary": {
+        "font_name": "Noto Sans SC",
+        "font_size": 30,
+        "color": "#ffffff",
+        "outline_color": "#000000",
+        "outline_width": 2.0,
+        "spacing": 0.8
+      }
+    },
+    "ass-vertical.json": {
+      "name": "vertical",
+      "description": "Vertical/portrait video layout with high bottom margin",
+      "mode": "ass",
+      "font_name": "Noto Sans SC",
+      "font_size": 34,
+      "primary_color": "#65ff5a",
+      "outline_color": "#000000",
+      "outline_width": 2.0,
+      "bold": true,
+      "spacing": 4.0,
+      "margin_bottom": 182,
+      "secondary": {
+        "font_name": "Noto Sans SC",
+        "font_size": 18,
+        "color": "#ffffff",
+        "outline_color": "#000000",
+        "outline_width": 2.0,
+        "spacing": 0.8
+      }
+    },
+    "rounded-default.json": {
+      "name": "default",
+      "description": "",
+      "mode": "rounded",
+      "font_name": "Noto Sans SC",
+      "font_size": 28,
+      "text_color": "#000000",
+      "bg_color": "#0de3ffe5",
+      "corner_radius": 14,
+      "padding_h": 18,
+      "padding_v": 16,
+      "margin_bottom": 40,
+      "line_spacing": 10,
+      "letter_spacing": 2
+    }
+  }
+}

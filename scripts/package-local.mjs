@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFile,writeFile,readdir,mkdir,mkdtemp,lstat,stat,realpath,copyFile,symlink,unlink,rm} from 'node:fs/promises';
-import {spawn} from 'node:child_process';
+import {execute} from '../lib/local-command.mjs';
+export {execute} from '../lib/local-command.mjs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const project=fileURLToPath(new URL('../',import.meta.url));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
-export const runtimeFiles=['lib','bridge/independent','skills/real','third-party','THIRD_PARTY_NOTICES.md','scripts/real.mjs','scripts/reclaimer.mjs','docs/operations/LOCAL_INSTALL.md'];
-export async function execute(argv,{cwd,env=process.env,timeout=180000,maxCaptureBytes=32*1024*1024}={}) {
- assert.ok(Number.isSafeInteger(maxCaptureBytes)&&maxCaptureBytes>0);
- return new Promise((resolve,reject)=>{const child=spawn(argv[0],argv.slice(1),{cwd,env,shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});const chunks={stdout:[],stderr:[]};let observed=0,captured=0,timed=false,overflow=false;const timer=setTimeout(()=>{timed=true;child.kill();},timeout);for(const[key,stream]of [['stdout',child.stdout],['stderr',child.stderr]])stream.on('data',chunk=>{observed+=chunk.length;const remaining=maxCaptureBytes-captured;if(remaining>0){const retained=chunk.subarray(0,remaining);chunks[key].push(retained);captured+=retained.length;}if(observed>maxCaptureBytes&&!overflow){overflow=true;child.kill();}});child.once('error',error=>{clearTimeout(timer);reject(error);});child.once('close',(exit_code,signal)=>{clearTimeout(timer);resolve({argv,cwd,shell:false,exit_code,signal,timed_out:timed,capture_limit_exceeded:overflow,capture_limit_bytes:maxCaptureBytes,captured_bytes:captured,observed_bytes:observed,stdout:Buffer.concat(chunks.stdout).toString('utf8'),stderr:Buffer.concat(chunks.stderr).toString('utf8')});});});
-}
+export const runtimeFiles=['lib','bridge/independent','skills/real','third-party','THIRD_PARTY_NOTICES.md','scripts/real.mjs','scripts/reclaimer.mjs','docs/operations/LOCAL_INSTALL.md','docs/operations/APP_HARNESSES.md'];
 export async function assertSafeOutput(root,output,selected=[...runtimeFiles,'config']){
  // Resolve the nearest existing ancestor before creating anything, so an
  // existing directory alias cannot place a new output beneath copied input.

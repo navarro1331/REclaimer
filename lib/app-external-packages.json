@@ -1,0 +1,233 @@
+{
+  "1password-cli": {
+    "kind": "binary-zip",
+    "platform": "linux/amd64",
+    "sha256": "1a4ee124f17d306bb280916be7cb51b0ff897944f776f2110d2d19b05b54824c",
+    "url": "https://cache.agilebits.com/dist/1P/op2/pkg/v2.44.0/op_linux_amd64_v2.44.0.zip",
+    "version": "2.44.0"
+  },
+  "android-cli": {
+    "kind": "binary",
+    "platform": "linux/amd64",
+    "sha256": "b212fd14721f4d8eb384da72901230546bc67277a211eb1f41ef32f964896981",
+    "url": "https://dl.google.com/android/cli/latest/linux_x86_64/android-cli",
+    "version": "preview"
+  },
+  "browser-cdp": {
+    "kind": "python-source",
+    "sha256": "4afd03a1fec71111ca5d9c1e85367fd27f120a513c94f6e391b2062864c5f1fb",
+    "subdirectory": "contrib/cli-anything-harness/agent-harness",
+    "system_packages": [
+      "chromium"
+    ],
+    "url": "https://codeload.github.com/Uname58/cdp-agent-kit/tar.gz/3cbb2b71c84006fc02fa9676538d366905551d7f",
+    "version": "3cbb2b71c84006fc02fa9676538d366905551d7f"
+  },
+  "clibrowser": {
+    "kind": "rust-source",
+    "sha256": "099a6809469bd05a9ffe47a4ea7977a3fdf7afcc542d94579c5fe0bba8bcdd3c",
+    "url": "https://codeload.github.com/allthingssecurity/clibrowser/tar.gz/42fa82f912ac3bcd7efc4f5b3746eb36dccb3ca6",
+    "version": "42fa82f912ac3bcd7efc4f5b3746eb36dccb3ca6"
+  },
+  "contentful": {
+    "kind": "npm",
+    "sha256": "a98641e789a91950817ddadeb506c907250cf1cc307055140f67af37099bf977",
+    "url": "https://registry.npmjs.org/contentful-cli/-/contentful-cli-4.0.20.tgz",
+    "version": "4.0.20"
+  },
+  "deployhq": {
+    "kind": "binary-tar",
+    "platform": "linux/amd64",
+    "sha256": "00b2882eff6d04b829c0fffcced0990e9d2e20b788941e61ae188374d6ffe30c",
+    "url": "https://github.com/deployhq/deployhq-cli/releases/download/v0.16.3/dhq_0.16.3_linux_amd64.tar.gz",
+    "version": "0.16.3"
+  },
+  "elevenlabs": {
+    "kind": "npm",
+    "sha256": "30eeb35abdd7d283b21f23427dc13d84440d6960466e99357cefc9eb9c2ffe61",
+    "url": "https://registry.npmjs.org/@elevenlabs/cli/-/cli-1.20.0.tgz",
+    "version": "1.20.0"
+  },
+  "feishu": {
+    "kind": "binary-tar",
+    "platform": "linux/amd64",
+    "sha256": "39bdfb5e290bd81061117b66d994f2cdf160a23139ee7bb2e01301c4e3253334",
+    "url": "https://github.com/larksuite/cli/releases/download/v1.0.101/lark-cli-1.0.101-linux-amd64.tar.gz",
+    "version": "1.0.101"
+  },
+  "generate-veo-video": {
+    "kind": "python-source",
+    "sha256": "2621cb8a30ef57023dd4c607892d3f1c72e93fc581177cace447f4850a424ec4",
+    "url": "https://codeload.github.com/charles-forsyth/generate-veo-video/tar.gz/b5904c569adff4a9ae67990032988db56ec11b2c",
+    "version": "b5904c569adff4a9ae67990032988db56ec11b2c"
+  },
+  "hacker-feeds-cli": {
+    "kind": "python-source",
+    "node_dependency": {
+      "bin": {
+        "hf": "bin/main.js",
+        "hfeeds": "bin/main.js"
+      },
+      "name": "hacker-feeds-cli",
+      "sha256": "2d2f658176b30b22ddb028f1d57d5a3f2310282b802e8b7bd6b97e11dbd4ce0f",
+      "url": "https://registry.npmjs.org/hacker-feeds-cli/-/hacker-feeds-cli-0.4.3.tgz",
+      "version": "0.4.3"
+    },
+    "python_path": ".",
+    "sha256": "e3c9e5023302e13e280dfed4063c871b531136a813d694584df5a7c5ce19b03b",
+    "url": "https://codeload.github.com/collectivewinca/hacker-feeds-cli/tar.gz/361cf18c89c3e77171ab1ac1c369f6a7d7be0ce7",
+    "version": "361cf18c89c3e77171ab1ac1c369f6a7d7be0ce7"
+  },
+  "inkstitch": {
+    "kind": "wheel",
+    "sha256": "56b7d8406e0c3edcd43f16f202fc4bba431c033c2d0eca0515194092eceaeaa8",
+    "url": "https://files.pythonhosted.org/packages/b2/62/3a40ffaa7400683c409798cdf6ed9b82bbf13dcfc7d6aa53c2975a40eee2/cli_anything_inkstitch-0.1.3-py3-none-any.whl",
+    "version": "0.1.3"
+  },
+  "jimeng": {
+    "kind": "binary",
+    "platform": "linux/amd64",
+    "sha256": "d831fd5f6820ddbd8afcc39afaf0194cd63b17f780057dcc6c486bc7e152d7b6",
+    "url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/psj_hupthlyk/ljhwZthlaukjlkulzlp/dreamina_cli_beta/dreamina_cli_linux_amd64",
+    "version": "1.4.22"
+  },
+  "magnific": {
+    "kind": "python-source",
+    "node_dependency": {
+      "bin": {
+        "mcpc": "bin/mcpc"
+      },
+      "name": "@apify/mcpc",
+      "sha256": "593387a3026351ee1e529fb211740768029efcccfef6e62f9cb6d1c20b78947e",
+      "url": "https://registry.npmjs.org/@apify/mcpc/-/mcpc-0.8.0.tgz",
+      "version": "0.8.0"
+    },
+    "setuptools_compat": true,
+    "sha256": "71c60fcd72c94a312f807a5acef63220ef934dcc9309b45f3dd611aaf9514c51",
+    "url": "https://codeload.github.com/workcr/magnific-cli-anything/tar.gz/51a2213cca20fc7af91e343954f6ab4f243488ed",
+    "version": "51a2213cca20fc7af91e343954f6ab4f243488ed"
+  },
+  "meerk40t": {
+    "kind": "wheel",
+    "sha256": "269803e9818bc8e30db0e0a5a3ccf81e76c788113edfd3c499b1ecbe1015037c",
+    "url": "https://files.pythonhosted.org/packages/3b/17/5b73d37fdf4d36254b90369b0300a40d2b2fb10505702866bc25b426706c/cli_anything_meerk40t-1.4.0-py3-none-any.whl",
+    "version": "1.4.0"
+  },
+  "minimax-cli": {
+    "bin": "mmx",
+    "kind": "npm",
+    "sha256": "a09f4e7a4d528b0be856d8647f72bd58f9de7255eb1e5ea012b6edc681a63833",
+    "url": "https://registry.npmjs.org/mmx-cli/-/mmx-cli-1.0.31.tgz",
+    "version": "1.0.31"
+  },
+  "obsidian-agent-cli": {
+    "kind": "wheel",
+    "sha256": "223b4e61a0e513e804d984162b91ebc9c546195e9f4d7cb920ef75f74f7340c3",
+    "url": "https://files.pythonhosted.org/packages/71/b4/778b73dd2854eea3612c626d740408a24d7423968056b3941b6a6dde8502/obsidian_agent_cli-0.1.1-py3-none-any.whl",
+    "version": "0.1.1"
+  },
+  "obsidian-cli": {
+    "kind": "debian",
+    "platform": "linux/amd64",
+    "sha256": "17dc33b49cb3e785ecc27edd2ea0c79e40207798b554fd2886e36ebee7af9ae0",
+    "url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.13.7/obsidian_1.13.7_amd64.deb",
+    "version": "1.13.7"
+  },
+  "openwebui": {
+    "kind": "python-source",
+    "sha256": "1f9a8114dc79b5096eda0250a22a3750fe9b7d065a43a1f57f6eb20f95149219",
+    "url": "https://codeload.github.com/ashaiful/cli-anything-openwebui/tar.gz/5570c15849b43ceb20f1336b4afd5c04c8f6c924",
+    "version": "5570c15849b43ceb20f1336b4afd5c04c8f6c924"
+  },
+  "palmier": {
+    "kind": "python-source",
+    "sha256": "bbf303335e42b7f193a58d5f159eed800889c039af2088e77975d32e8c9c704f",
+    "url": "https://codeload.github.com/workcr/palmier-cli-anything/tar.gz/1ad3435c368628ba9aa7f13773759e182aae9bbb",
+    "version": "1ad3435c368628ba9aa7f13773759e182aae9bbb"
+  },
+  "pieces": {
+    "kind": "python-source",
+    "sha256": "99b904704eb81dc5e0132b5fb95c88481da47e0461d6ff41cb6c8177bb5da5e2",
+    "url": "https://codeload.github.com/goddardoven110907/cli-anything-pieces/tar.gz/a75ab13f439e563b03d33ea8ecee66b726b7606d",
+    "version": "a75ab13f439e563b03d33ea8ecee66b726b7606d"
+  },
+  "py4csr": {
+    "kind": "wheel",
+    "sha256": "5398aba9cd43b2bcfadd540f5a8dc248b8e2790e8d29d9f635f525cfd87c7717",
+    "url": "https://files.pythonhosted.org/packages/d6/3e/d5880e3085f4438607aa1c906b29b5a7f04e7fa9f8ff2ed1a3185fcabd63/py4csr-0.1.1-py3-none-any.whl",
+    "version": "0.1.1"
+  },
+  "sanity": {
+    "kind": "npm",
+    "project_dependency": true,
+    "sha256": "49f4c9a97b261a3cb187edf7ee4a787622c0867ab1fb17117eba6821c6f9f9d0",
+    "url": "https://registry.npmjs.org/sanity/-/sanity-7.1.0.tgz",
+    "version": "7.1.0"
+  },
+  "sentry": {
+    "kind": "npm",
+    "sha256": "777159479290e8001a932c0efef221146aed01ce71643c9ba884e866d92f671b",
+    "url": "https://registry.npmjs.org/@sentry/cli/-/cli-4.8.0.tgz",
+    "version": "4.8.0"
+  },
+  "shopify": {
+    "kind": "npm",
+    "sha256": "dcb85229a765fcb6f2898c75dcd0839f50abe682dacc710fe504018cc2bf2b47",
+    "url": "https://registry.npmjs.org/@shopify/cli/-/cli-5.2.8.tgz",
+    "version": "5.2.8"
+  },
+  "smithue-cli": {
+    "kind": "npm",
+    "sha256": "76f6b3ff810e58f6617287c720f40e7658f6568ff9b65b8de3c8ec88e927433f",
+    "url": "https://registry.npmjs.org/smithue-cli/-/smithue-cli-0.8.0.tgz",
+    "version": "0.8.0"
+  },
+  "suno": {
+    "kind": "python-source",
+    "sha256": "50f54e8345d9bc87049a2460f4eda4626045a44ca1ad015dbf386bb2cc5ce9a4",
+    "url": "https://codeload.github.com/slauger/suno-cli/tar.gz/ea78f7932bc8ac6fedfb1db29071db142842253c",
+    "version": "ea78f7932bc8ac6fedfb1db29071db142842253c"
+  },
+  "tinyfish": {
+    "kind": "wheel",
+    "sha256": "02a2d9437ac6acb6c3002823062a914d3c4c97d3cd4097f3a80942a9ee92761f",
+    "url": "https://files.pythonhosted.org/packages/3b/bf/a9919fd9493ca409eb84358c0bb083a1b00768c36a6cad7327311542df64/cli_anything_tinyfish-0.1.1-py3-none-any.whl",
+    "version": "0.1.1"
+  },
+  "ueatelier": {
+    "kind": "python-source",
+    "sha256": "8095d23a82f7c1292f135ae8b488e94761948abbb70d4da8d4cce9c8bb97f967",
+    "subdirectory": "Tools/UEAtelierCli",
+    "url": "https://codeload.github.com/edwinmeng163-oss/UEAtelier/tar.gz/6e7b775511f590a563217b3bb69487a4635cdab4",
+    "version": "6e7b775511f590a563217b3bb69487a4635cdab4"
+  },
+  "ve-twini": {
+    "kind": "python-source",
+    "sha256": "4ea854d59ec98a0a35972ad460ec0772dbd6fb4df6125100568d4b10941565f9",
+    "subdirectory": "agent-harness",
+    "url": "https://codeload.github.com/collectivewinca/ve-twini/tar.gz/57d2477371be6dfdd273353a4a68e2c61def897d",
+    "version": "57d2477371be6dfdd273353a4a68e2c61def897d"
+  },
+  "vivideo": {
+    "kind": "npm",
+    "sha256": "7d5fafc56ec8c6eb7a55015a4a6d2e71681715d3894d931258dabeb2aff0ca7f",
+    "url": "https://registry.npmjs.org/@vivideo/cli/-/cli-1.0.2.tgz",
+    "version": "1.0.2"
+  },
+  "wecom": {
+    "kind": "npm",
+    "sha256": "d30a4034a83a3dea279eb9c188b887f27dbd5af49d29d7d96d96283a8c15bd02",
+    "system_packages": [
+      "ca-certificates"
+    ],
+    "url": "https://registry.npmjs.org/@wecom/cli/-/cli-1.3.6.tgz",
+    "version": "1.3.6"
+  },
+  "x-twitter-scraper": {
+    "kind": "binary-tar",
+    "platform": "linux/amd64",
+    "sha256": "d5fab651645bad261beeed389ed8d4f7cc01df683cdc11df0c6ba3093685fca6",
+    "url": "https://github.com/Xquik-dev/x-twitter-scraper-cli/releases/download/v0.13.1/x-twitter-scraper_0.13.1_linux_amd64.tar.gz",
+    "version": "0.13.1"
+  }
+}

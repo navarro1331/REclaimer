@@ -28,9 +28,11 @@ node scripts/reclaimer.mjs --llms-full --format json
 node scripts/reclaimer.mjs mcp
 ```
 
-The canonical executable is `reclaimer`. The `real` alias, `REAL_*` settings and historical protocol identifiers remain compatible. Both entry points expose the same 95 CLI commands, 139 MCP operations and six prompts; public request/response contract files are unchanged.
+The canonical executable is `reclaimer`. The `real` alias, `REAL_*` settings and historical protocol identifiers remain compatible. Both entry points expose the 95 legacy CLI commands, 139 MCP operations and six prompts; public request/response contract files are unchanged.
 
 `npm run package:local -- --output <new-owned-directory>` builds a host-specific runtime archive with production dependencies, required notices and a SHA-256 receipt. Install it into an isolated prefix for offline CLI/MCP checks. The [local installation guide](docs/operations/LOCAL_INSTALL.md) also describes the contained Docker worker example. Client setup and live Mega worker activation remain pending; building or testing a package does not activate either.
+
+Use the app command group to discover CLI-Anything app interfaces, export development workflows and run selected harnesses through offline Docker workers. Both executable aliases expose the group. [App harnesses](docs/operations/APP_HARNESSES.md)
 
 Artifact routes include bounded ELF, Mach-O, PE, plist, archive, managed metadata, Android, firmware and EVM analysis. JavaScript routes build syntax and relationship graphs, recover embedded source-map content and evaluate reconstruction obligations. Runtime routes use selected targets through PTYs, CDP, V8 inspector, Windows UI Automation and a qualified Linux X11/AT-SPI adapter. See [artifacts](docs/architecture/ARTIFACTS.md), [JavaScript](docs/architecture/JAVASCRIPT.md), [runtime capture](docs/architecture/RUNTIME.md) and the [independent design](docs/architecture/INDEPENDENT_DESIGN.md).
 

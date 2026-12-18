@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {runOwnedContainer} from '../lib/container-launch.mjs';
 import {readFile,writeFile,mkdir,readdir,lstat,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -7,17 +7,8 @@ import {runtimeFiles,execute,assertSafeOutput,exampleConfigFiles} from '../scrip
 export async function workerBuildContext(output,{root=fileURLToPath(new URL('../',import.meta.url))}={}){root=await realpath(root);output=await assertSafeOutput(root,output);const examples=await exampleConfigFiles(root);await mkdir(output,{recursive:false});async function copy(file){const from=path.join(root,file),info=await lstat(from);assert.equal(info.isSymbolicLink(),false);if(info.isDirectory()){for(const entry of await readdir(from))await copy(path.posix.join(file,entry));return;}const target=path.join(output,file);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,await readFile(from),{flag:'wx'});}for(const file of [...runtimeFiles,'package.json','package-lock.json','packaging/worker-entry.mjs','packaging/Dockerfile'])await copy(file);for(const file of examples)await copy('config/'+file);return output;}
 export async function workerArgv({image,project,artifacts,input='owned.elf',docker='docker'}){assert.match(image,/^[a-zA-Z0-9][a-zA-Z0-9./:@_-]+$/);project=await realpath(project);artifacts=await realpath(artifacts);assert.ok(!/[,\r\n]/.test(project+artifacts),'Docker mount paths cannot contain comma or newline');assert.notEqual(project,artifacts);assert.equal((await readdir(artifacts)).length,0,'Use an empty owned artifact directory');assert.ok(!input.includes('..')&&!path.isAbsolute(input)&&!/[\\/]/.test(input));assert.equal((await lstat(path.join(project,input))).isSymbolicLink(),false);return[docker,'run','--rm','--pull','never','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','64','--cpus','1','--memory','512m','--user','1000:1000','--tmpfs','/tmp:rw,nosuid,noexec,size=64m','--mount','type=bind,source='+project+',target=/project,readonly','--mount','type=bind,source='+artifacts+',target=/artifacts',image,'/project/'+input,'/artifacts'];}
 export async function runWorker({image,project,artifacts,input='owned.elf',docker='docker',executor=execute,timeout=120000}={}){
- const argv=await workerArgv({image,project,artifacts,input,docker}),runId=randomUUID(),name='reclaimer-owned-'+runId,label='reclaimer.owned_run='+runId,receipt={image,run_id:runId,container_name:name,container_id:null,status:'failed',actions:[],cleanup:{completed:false}};let failure;
- const invoke=async(args,limit)=>{const result=await executor(args,{timeout:limit});receipt.actions.push(result);return result;};
- const requireComplete=(result,label)=>{assert.equal(result.capture_limit_exceeded,false,label+' capture limit exceeded');assert.equal(result.timed_out,false,label+' timed out');assert.equal(result.exit_code,0,result.stderr||label+' failed');assert.equal(result.signal,null);};
- try{const created=await invoke([docker,'create','--name',name,'--label',label,...argv.slice(2).filter(arg=>arg!=='--rm')],30000);receipt.create=created;requireComplete(created,'Container creation');const id=created.stdout.trim();assert.match(id,/^[0-9a-f]{64}$/);receipt.container_id=id;const started=await invoke([docker,'start','--attach',id],timeout);receipt.execution=started;requireComplete(started,'Container execution');receipt.status='pass';}
- catch(error){failure=error;receipt.failure={name:error.name,message:error.message};}
- finally{
-  try{const inspected=await invoke([docker,'inspect',name],30000);receipt.cleanup.inspect=inspected;assert.equal(inspected.capture_limit_exceeded,false,'Cleanup inspection capture limit exceeded');assert.equal(inspected.timed_out,false,'Cleanup inspection timed out');if(inspected.exit_code===1&&/No such (?:object|container)/i.test(inspected.stderr)){receipt.cleanup={...receipt.cleanup,completed:true,disposition:'already-absent'};}
-   else{requireComplete(inspected,'Cleanup inspection');const selected=JSON.parse(inspected.stdout);assert.equal(selected.length,1);const owned=selected[0];assert.match(owned.Id,/^[0-9a-f]{64}$/);assert.equal(owned.Config.Labels['reclaimer.owned_run'],runId,'Refuse cleanup of a container without this run label');if(receipt.container_id)assert.equal(owned.Id,receipt.container_id);receipt.container_id=owned.Id;const removed=await invoke([docker,'rm','--force',owned.Id],30000);receipt.cleanup.remove=removed;requireComplete(removed,'Owned container cleanup');receipt.cleanup.completed=true;receipt.cleanup.disposition='removed-exact-owned-id';}
-  }catch(error){receipt.status='failed';receipt.cleanup.error={name:error.name,message:error.message};failure??=error;}
- }
- if(failure){failure.receipt=receipt;throw failure;}assert.equal(receipt.cleanup.completed,true);return receipt;
+ const argv=await workerArgv({image,project,artifacts,input,docker});
+ return runOwnedContainer(argv,{image,executor,timeout});
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv[2]==='--context'){assert.equal(process.argv.length,4);console.log(await workerBuildContext(process.argv[3]));}
