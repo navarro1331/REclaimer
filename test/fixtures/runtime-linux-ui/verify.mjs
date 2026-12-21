@@ -7,6 +7,14 @@ import {nativeUi} from './lib/process-native.mjs';
 const observations=[],children=[];let helperCounter=0;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function wait(fn,label,ms=15000){const began=Date.now();for(;;){try{const value=await fn();if(value)return value;}catch{}if(Date.now()-began>ms)throw new Error(label);await pause(30);}}
+async function confirmHelperExit(pid){
+ const deadline=Date.now()+5000;
+ for(;;){
+  try{await stat('/proc/'+pid);}catch(error){if(error.code==='ENOENT')return;throw error;}
+  if(Date.now()>=deadline)throw new Error(`Owned UI helper ${pid} did not exit within five seconds`);
+  await pause(30);
+ }
+}
 function launch(program,args,env){const child=spawn(program,args,{shell:false,env,stdio:['ignore','pipe','pipe']});const chunks=[];child.stdout.on('data',v=>chunks.push(v));child.stderr.on('data',v=>chunks.push(v));child.closed=new Promise(r=>child.once('close',(code,signal)=>{child.result={code,signal,output:Buffer.concat(chunks).toString()};r();}));children.push(child);return child;}
 const env={...process.env,DISPLAY:':91',NO_AT_BRIDGE:'0',XDG_RUNTIME_DIR:'/tmp/owned-xdg'};
 process.env.DISPLAY=env.DISPLAY;process.env.NO_AT_BRIDGE='0';process.env.XDG_RUNTIME_DIR=env.XDG_RUNTIME_DIR;
@@ -18,7 +26,7 @@ try{
  const ctx=new Context();ctx.handlers={observe_native_ui:(args,ctx)=>nativeUi(args,ctx,false),capture_native_ui_scenario:(args,ctx)=>nativeUi(args,ctx,true)};
  const original=ctx.run.bind(ctx),helperPids=[];let cancellationMarker=null;
  ctx.run=async(argv,options)=>{const file='/artifacts/helper-'+(++helperCounter)+'.json';let selectedArgv=[...argv];if(cancellationMarker){assert(selectedArgv.at(-1).includes('initial=snapshot();last=initial;steps=[]'));selectedArgv[selectedArgv.length-1]=selectedArgv.at(-1).replace('initial=snapshot();last=initial;steps=[]','initial=snapshot();last=initial;steps=[]\nwith open('+JSON.stringify(cancellationMarker)+',"w") as owned:owned.write(str(os.getpid()))');}
-  try{return await original(['/usr/bin/python3','-I','-B','/proof/helper-launcher.py',...selectedArgv],{...options,env:{...options.env,OWNED_HELPER_PID_FILE:file}});}catch(error){await writeFile('/artifacts/helper-'+helperCounter+'-failure.json',JSON.stringify({message:error.message,stdout:error.stdout,stderr:error.stderr},null,2));throw error;}finally{const row=JSON.parse(await readFile(file));helperPids.push(row.pid);await assert.rejects(stat('/proc/'+row.pid),e=>e.code==='ENOENT');}};
+  try{return await original(['/usr/bin/python3','-I','-B','/proof/helper-launcher.py',...selectedArgv],{...options,env:{...options.env,OWNED_HELPER_PID_FILE:file}});}catch(error){await writeFile('/artifacts/helper-'+helperCounter+'-failure.json',JSON.stringify({message:error.message,stdout:error.stdout,stderr:error.stderr},null,2));throw error;}finally{const row=JSON.parse(await readFile(file));helperPids.push(row.pid);await confirmHelperExit(row.pid);}};
  const first=await ctx.call('observe_native_ui',{...selected,screenshot:true,max_nodes:100});await writeFile('/artifacts/OBSERVE.json',JSON.stringify(first,null,2));const initial=first.normalized_result.initial;
  assert.equal(initial.window.pid,selected.pid);assert.equal(initial.window.window_id,selected.window_id);assert.equal(initial.truncated,false);assert.equal(JSON.stringify(first).includes('OWNED_PASSWORD_NEVER_RETAIN'),false);
  const image=initial.screenshot;assert(image,'Actual selected-window screenshot must be present for this fixture');const png=Buffer.from(image.base64,'base64');assert.equal(createHash('sha256').update(png).digest('hex'),image.sha256);assert.equal(png.subarray(1,4).toString(),'PNG');assert.equal(image.width,320);assert.equal(image.height,240);

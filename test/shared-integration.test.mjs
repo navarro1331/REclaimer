@@ -42,7 +42,23 @@ test('repeated setup and source upgrades retain original skill ownership for exa
 
 test('setup validates every client namespace before applying the first mutation',async t=>{const folder=await fixture(t),home=join(folder,'home'),project=join(folder,'project'),cursor=join(home,'.cursor','mcp.json'),codex=join(home,'.codex','config.toml');await mkdir(join(home,'.cursor'),{recursive:true});await mkdir(join(home,'.codex'),{recursive:true});await mkdir(project);const original=JSON.stringify({mcpServers:{other:{command:'preserve'}}});await writeFile(cursor,original);await writeFile(codex,'mcp_servers = "a scalar is not a server registry"\n');await assert.rejects(()=>configure('setup',{client:['cursor','codex'],yes:true},new Context(),{root:project,home,platform:'win32'}));assert.equal(await readFile(cursor,'utf8'),original,'The earlier client must remain untouched after a later invalid namespace');});
 
-test('session availability distinguishes an unselected native-call target and reports scenario UI effects',async()=>{const ctx=await engine(),session=(await ctx.call('binary_session',{})).result,native=session.tool_availability.find(t=>t.name==='observe_native_calls'),scenario=session.tool_availability.find(t=>t.name==='capture_browser_scenario');assert.equal(native.available,false,'A registered debugger handler cannot make an unselected target available');assert.equal(native.reason,'target_required');assert.equal(scenario.effects.changesUiState,true,'Caller-listed clicks/fills/navigation modify the selected application UI');for(const name of ['observe_native_ui','capture_native_ui_scenario']){const ui=session.tool_availability.find(t=>t.name===name);assert.equal(ui.available,process.platform==='win32','UI operations select their target by PID/HWND without open_binary');assert.equal(ui.reason,process.platform==='win32'?'available':'unsupported_host');}});
+test('session availability distinguishes an unselected native-call target and reports scenario UI effects',async()=>{
+ const ctx=await engine();
+ const session=(await ctx.call('binary_session',{})).result;
+ const native=session.tool_availability.find(t=>t.name==='observe_native_calls');
+ const scenario=session.tool_availability.find(t=>t.name==='capture_browser_scenario');
+ assert.equal(native.available,false,'A registered debugger handler cannot make an unselected target available');
+ assert.equal(native.reason,'target_required');
+ assert.equal(scenario.effects.changesUiState,true,'Caller-listed clicks/fills/navigation modify the selected application UI');
+ const uiReason=process.platform==='win32'?'available':process.platform==='linux'
+  ? process.env.DISPLAY&&process.env.DBUS_SESSION_BUS_ADDRESS?'available':'provider_unavailable'
+  : 'unsupported_host';
+ for(const name of ['observe_native_ui','capture_native_ui_scenario']){
+  const ui=session.tool_availability.find(t=>t.name===name);
+  assert.equal(ui.available,uiReason==='available','UI operations choose their target without open_binary');
+  assert.equal(ui.reason,uiReason);
+ }
+});
 
 test('official SDK with ordered test delivery observes progress and cancellation cleans the owned process',async t=>{
  const folder=await fixture(t),fixturePath=join(folder,'waiting.cjs'),pidPath=join(folder,'pid.txt');

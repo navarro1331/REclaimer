@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdtemp,mkdir,readFile,writeFile,cp,rm,realpath} from 'node:fs/promises';
+import {chmod,mkdtemp,mkdir,readFile,writeFile,cp,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,7 +16,13 @@ test('actual isolated Linux X11 and AT-SPI UI preserves selected ownership, effe
  const docker=applyRuntimePrerequisite(t,await inspectRuntimeExecutable({provider:'owned-Linux-X11-AT-SPI-container',envName:'REAL_TEST_DOCKER',names:process.platform==='win32'?['docker.exe']:['docker']}));if(!docker)return;
  const image=process.env.REAL_TEST_LINUX_UI_IMAGE??'reclaimer-owned-linux-ui:six-area-20261016';assert.match(image,/^[a-z0-9][a-z0-9._:/@-]*$/);
  const before=await snapshot(),base=await realpath(tmpdir()),workspace=await mkdtemp(join(base,'reclaimer-linux-ui-')),project=join(workspace,'project');await mkdir(project);await mkdir(join(project,'lib'));
- const evidence=process.env.RECLAIMER_RECOVERY_EVIDENCE?resolve(process.env.RECLAIMER_RECOVERY_EVIDENCE,'runtime-linux-ui-'+randomUUID()):await mkdtemp(join(base,'reclaimer-linux-ui-evidence-')),artifacts=join(evidence,'artifacts');await mkdir(artifacts,{recursive:true});
+ const evidence=process.env.RECLAIMER_RECOVERY_EVIDENCE?resolve(process.env.RECLAIMER_RECOVERY_EVIDENCE,'runtime-linux-ui-'+randomUUID()):await mkdtemp(join(base,'reclaimer-linux-ui-evidence-'));
+ await mkdir(evidence,{recursive:true,mode:0o700});
+ const artifacts=join(evidence,'artifacts');
+ await mkdir(artifacts);
+ // The unprivileged container UID can differ from the host UID. Only this
+ // fresh bind mount needs shared access and its host parent remains private.
+ if(process.platform==='linux')await chmod(artifacts,0o777);
  const calls=[];let id,ownedName,receipt,success=false;
  async function run(args,{timeout=30000,signal=t.signal,allowFailure=false}={}){let result;try{const value=await execute(docker,args,{shell:false,windowsHide:true,timeout,signal,maxBuffer:4*1024*1024,encoding:'utf8'});result={exit_code:0,stdout:value.stdout,stderr:value.stderr};}catch(cause){result={exit_code:Number.isInteger(cause.code)?cause.code:null,signal:cause.signal??null,killed:!!cause.killed,stdout:cause.stdout??'',stderr:cause.stderr??'',message:cause.message};}calls.push({argv:[docker,...args],...result});await writeFile(join(evidence,'DOCKER_CALLS.json'),JSON.stringify(calls,null,2));if(!allowFailure)assert.equal(result.exit_code,0,result.stderr||result.message);return result;}
  try{

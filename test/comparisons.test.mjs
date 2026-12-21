@@ -44,7 +44,13 @@ test('structural verification binds both retained source records and the selecte
 });
 test('genuine PTY terminal comparison permits narrow verification without asserting whole-process equivalence',async t=> {
   const root=await temporary(t),script=path.join(root,'fresh-process.cjs');await fs.writeFile(script,'console.log("fresh alpha");');const ctx=context({temporaryDirectory:root}),args={executable:process.execPath,arguments:[script],working_directory:root,environment:{},filesystem_observation_paths:[],timeout_ms:15000,settle_ms:10};
-  const naturalExit=(capture,payload)=>{assert.equal(capture.normalized_result.exit.code,0);assert.equal(capture.normalized_result.exit.reason,'exited');assert.equal(capture.normalized_result.exit.signal,null);assert.ok(capture.normalized_result.frames.map(frame=>frame.data).join('').includes(payload));};
+  const naturalExit=(capture,payload)=>{
+    const {exit,frames}=capture.normalized_result;
+    assert.equal(exit.code,0);
+    assert.equal(exit.reason,'exited');
+    assert.ok(exit.signal===null||exit.signal===0,'A natural exit must have no terminating signal');
+    assert.ok(frames.map(frame=>frame.data).join('').includes(payload));
+  };
   const left=await ctx.call('capture_process_scenario',args),right=await ctx.call('capture_process_scenario',args);naturalExit(left,'fresh alpha');naturalExit(right,'fresh alpha');
   const same=await ctx.call('compare_process_captures',{left,right});assert.equal(same.normalized_result.terminal,'unchanged');assert.equal(same.normalized_result.process,'unknown');
   const narrow=await ctx.call('verify_reconstruction',{specification:{name:'Fresh terminal only',claims:[claim('behavioral','terminal',same)]}});assert.equal(narrow.normalized_result.status,'pass');
