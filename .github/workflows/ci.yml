@@ -1,0 +1,46 @@
+name: Reclaimer CI
+
+on:
+  pull_request:
+    branches: [codex/reclaimer-public]
+  push:
+    branches: [codex/reclaimer-public]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Build the Linux UI test fixture
+        run: docker build --tag reclaimer-owned-linux-ui:six-area-20261016 test/fixtures/runtime-linux-ui
+      - run: npm test
+
+  chrome:
+    name: Chrome inspection regression (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: node --test test/browser-single-connection.test.mjs
+        env:
+          REAL_RUN_RUNTIME_VARIATIONS: '1'
