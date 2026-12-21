@@ -10,6 +10,12 @@ This subsystem is an independently authored implementation of the mechanically o
 
 `browser-cdp.mjs` implements a bounded JSON command transport over Node's WebSocket API. HTTP discovery uses `/json/version` and `/json/list`. Browser operations attach a separate flattened CDP session to the caller-selected page and detach that session in `finally`. The socket is owned by the request; the browser and its pages are external. Discovery reads target metadata without claiming application identity.
 
+For a Chrome session that asks for consent per debugger connection, pass the exact open tab URL in the `inspect-web-page` target argument and use the browser WebSocket endpoint published by Chrome. Reclaimer waits up to 90 seconds for the socket to open, finds the matching tab, and inspects it on that same connection. Approve the Chrome prompt while the command is running. The URL must identify one open page, including its query and fragment. Duplicate matches stop before page attachment. The CLI still accepts target IDs, and the MCP input continues to use target IDs.
+
+```powershell
+reclaimer inspect-web-page $browserWebSocket $exactTabUrl --include-accessibility-text --format json
+```
+
 Web inspection accepts HTTP(S) pages. An explicit origin list constrains the selected target, frames, scripts, resources, network observations, and script-source retrieval. Without a supplied list, page inspection uses the selected page's current origin. Electron inspection accepts file-backed page targets. URLs in returned metadata omit transport credentials, query values, and fragments. Endpoint credentials are not written into evidence parameters. The native WebSocket transport does not implement arbitrary authorization headers; an unsupported authenticated transport produces an explicit prerequisite error.
 
 The original metadata reader decodes bounded RFC 8288 Link values from actual selected responses and relative DOM link declarations. Agent-related relations remain page-declared, untrusted hints; declaration URLs are never fetched. Quoted delimiters are handled, while malformed, excessive, and alternate-anchor entries are omitted with an explicit limitation. Outside-policy declarations have no retained destination URL.
